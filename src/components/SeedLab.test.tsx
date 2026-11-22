@@ -85,11 +85,16 @@ vi.mock("motely-wasm", () => {
 
 // The editor and the analyser are their own components with their own wasm needs.
 vi.mock("./JamlIde.js", () => ({ JamlIde: () => null }));
-vi.mock("./Jamlyzer.js", () => ({
-  Jamlyzer: ({ seeds, defaultSelectedSeed }: { seeds?: string[]; defaultSelectedSeed?: string }) => (
-    <div data-testid="jamlyzer-mock" data-seeds={JSON.stringify(seeds)} data-selected={defaultSelectedSeed ?? ""} />
-  ),
-}));
+// Jamlyzer reads only `jaml`; it analyses the top-level `seeds:` list and opens on the first.
+vi.mock("./Jamlyzer.js", async () => {
+  const { parseJamlSeeds } = await vi.importActual<typeof import("../lib/jaml/jamlSeeds.js")>("../lib/jaml/jamlSeeds.js");
+  return {
+    Jamlyzer: ({ jaml }: { jaml: string }) => {
+      const seeds = parseJamlSeeds(jaml);
+      return <div data-testid="jamlyzer-mock" data-seeds={JSON.stringify(seeds)} data-selected={seeds[0] ?? ""} />;
+    },
+  };
+});
 
 /* IntersectionObserver stand-in: the test decides when the sentinel is in view. */
 class FakeIntersectionObserver {

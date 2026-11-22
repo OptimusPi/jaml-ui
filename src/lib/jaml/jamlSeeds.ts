@@ -13,7 +13,7 @@ export function parseJamlSeeds(jaml: string): string[] {
 
     const item = line.match(/^\s+-\s+(\S+)\s*$/);
     if (item) {
-      seeds.push(item[1]);
+      seeds.push(item[1] === '""' ? "" : item[1]);
       continue;
     }
     if (line.trim() === "") continue;
@@ -25,7 +25,7 @@ export function parseJamlSeeds(jaml: string): string[] {
 
 function formatSeedsBlock(seeds: string[]): string[] {
   if (seeds.length === 0) return ["seeds:"];
-  return ["seeds:", ...seeds.map((seed) => `  - ${seed}`)];
+  return ["seeds:", ...seeds.map((seed) => `  - ${seed === "" ? '""' : seed}`)];
 }
 
 /**
@@ -33,7 +33,7 @@ function formatSeedsBlock(seeds: string[]): string[] {
  * replace the top-level `seeds:` block (or append one if missing).
  */
 export function mergeSeedsIntoJaml(jaml: string, seeds: string[], max = 1000): string {
-  const capped = [...new Set(seeds.map((s) => s.trim()).filter(Boolean))].slice(0, max);
+  const capped = [...new Set(seeds.map((s) => s.trim()))].slice(0, max);
   const block = formatSeedsBlock(capped);
   const lines = jaml.split(/\r?\n/);
   const seedsLineIdx = lines.findIndex((line) => /^seeds:\s*$/.test(line));

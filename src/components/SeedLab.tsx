@@ -17,7 +17,7 @@ import { JimboStatusPill } from "../ui/JimboStatusPill.js";
 import { JimboText } from "../ui/jimboText.js";
 import { JamlIde } from "./JamlIde.js";
 import { Jamlyzer } from "./Jamlyzer.js";
-import { parseJamlSeeds } from "../lib/jaml/jamlSeeds.js";
+import { mergeSeedsIntoJaml, parseJamlSeeds } from "../lib/jaml/jamlSeeds.js";
 import { defaultPyramidDock, dockActivate, stackedDock } from "../ui/dockTree.js";
 
 export const STARTER_JAML = `name: Blueprint Faucet
@@ -392,6 +392,8 @@ export function SeedLab({
         ? initialSeeds
         : [selected]
       : [];
+  // Jamlyzer reads seeds only from the JAML's own top-level `seeds:` list.
+  const jamlyzeJaml = mergeSeedsIntoJaml(jaml, jamlyzeSeeds);
 
   return (
     <JimboDock
@@ -484,7 +486,7 @@ export function SeedLab({
              * motely-wasm 28 dropped the in-pass Jamlyzer rider, so the pane
              * analyses the picked seed itself, on demand.
              */
-            <Jamlyzer jaml={jaml} seeds={jamlyzeSeeds} defaultSelectedSeed={selected} />
+            <Jamlyzer jaml={jamlyzeJaml} />
           ) : (
             <JimboText size="sm" tone="grey">
               Pick a hit in Results.
@@ -535,6 +537,7 @@ export function SeedHitTable({
   const showMore = useCallback(() => setPageCount((n) => n + 1), []);
 
   const sentinelRef = useRef<HTMLDivElement>(null);
+  const tbodyRef = useRef<HTMLTableSectionElement>(null);
   /*
    * Rebuilt after every page (`shown` changes): a fresh observer reports the
    * sentinel's current state straight away, so a pane tall enough to still show
@@ -575,8 +578,8 @@ export function SeedHitTable({
               ))}
             </tr>
           </thead>
-          <tbody>
-            {rows.map((h) => (
+          <tbody ref={tbodyRef}>
+            {rows.map((h, i) => (
               <tr
                 key={h.seed}
                 tabIndex={0}
@@ -586,7 +589,15 @@ export function SeedHitTable({
                   if (event.key === "Enter" || event.key === " ") {
                     event.preventDefault();
                     onSelect(h.seed);
+                    return;
                   }
+                  const step = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
+                  const next = i + step;
+                  if (step === 0 || next < 0 || next >= hits.length) return;
+                  event.preventDefault();
+                  if (next >= shown) showMore();
+                  onSelect(hits[next]!.seed);
+                  requestAnimationFrame(() => tbodyRef.current?.rows[next]?.focus());
                 }}
                 style={{
                   cursor: "pointer",
