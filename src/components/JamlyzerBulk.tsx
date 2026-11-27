@@ -31,7 +31,10 @@ export interface JamlyzerBulkProps {
   stake?: number;
 }
 
-function pullItems(ante: MotelyJamlyzerAnteResult): MotelyJamlyzerAnteResult["pulls"]["judgementJokers"] {
+function pullItems(
+  ante: MotelyJamlyzerAnteResult,
+  legendaryItems: readonly import("../decode/motelyItemDecoder.js").MotelyItemInput[] = [],
+): import("../decode/motelyItemDecoder.js").MotelyItemInput[] {
   return [
     ...ante.pulls.judgementJokers,
     ...ante.pulls.wraithJokers,
@@ -42,7 +45,7 @@ function pullItems(ante: MotelyJamlyzerAnteResult): MotelyJamlyzerAnteResult["pu
     ...ante.pulls.riffRaffJokers,
     ...ante.pulls.rareTagJokers,
     ...ante.pulls.uncommonTagJokers,
-    ...ante.pulls.legendaryJokers,
+    ...legendaryItems,
   ];
 }
 
@@ -58,7 +61,10 @@ function seedClauseMatches(
       const allItems = [
         ...ante.shopItems,
         ...ante.packs.flatMap((p) => p.items),
-        ...pullItems(ante),
+        ...pullItems(
+          ante,
+          seedResult.legendaryOrder?.filter((e) => e.ante === ante.ante).map((e) => e.item) ?? [],
+        ),
       ];
       const matched = allItems.some((item) => matchMotelyItemToClause(decodeMotelyItem(item) ?? {}, clause));
       if (matched) antes.push(ante.ante);

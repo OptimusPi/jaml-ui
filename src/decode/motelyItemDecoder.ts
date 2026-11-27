@@ -176,21 +176,21 @@ function isStickerSet(input: MotelyItemInput, bitOffset: number): boolean {
 
 export function motelyItemEditionName(input: MotelyItemInput): "Foil" | "Holographic" | "Polychrome" | "Negative" | null {
   if (input == null) return null;
-  const val = typeof input === "number" ? (((input >>> 23) & 0x7) as MotelyItemEdition) : (input.edition as MotelyItemEdition);
+  const val = typeof input === "number" ? ((input & (0x7 << 23)) as MotelyItemEdition) : (input.edition as MotelyItemEdition);
   if (val == null || val === MotelyItemEdition.None) return null;
   return EDITIONS[val] as "Foil" | "Holographic" | "Polychrome" | "Negative";
 }
 
 export function motelyItemSealName(input: MotelyItemInput): "Gold" | "Red" | "Blue" | "Purple" | null {
   if (input == null) return null;
-  const val = typeof input === "number" ? (((input >>> 16) & 0x7) as MotelyItemSeal) : (input.seal as MotelyItemSeal);
+  const val = typeof input === "number" ? ((input & (0x7 << 16)) as MotelyItemSeal) : (input.seal as MotelyItemSeal);
   if (val == null || val === MotelyItemSeal.None) return null;
   return SEALS[val] as "Gold" | "Red" | "Blue" | "Purple";
 }
 
 export function motelyItemEnhancementName(input: MotelyItemInput): string | null {
   if (input == null) return null;
-  const val = typeof input === "number" ? (((input >>> 19) & 0xF) as MotelyItemEnhancement) : (input.enhancement as MotelyItemEnhancement);
+  const val = typeof input === "number" ? ((input & (0xF << 19)) as MotelyItemEnhancement) : (input.enhancement as MotelyItemEnhancement);
   if (val == null || val === MotelyItemEnhancement.None) return null;
   return ENHANCEMENTS[val] ?? null;
 }
@@ -208,7 +208,7 @@ export function motelyStandardcardRankName(input: MotelyItemInput): string | nul
 export function motelyStandardcardSuitName(input: MotelyItemInput): "Clubs" | "Diamonds" | "Hearts" | "Spades" | null {
   if (input == null) return null;
   if (motelyItemRenderCategory(input) !== "playing") return null;
-  const rawSuit = typeof input === "number" ? ((input >>> 4) & 0x3) : (input.standardcardSuit ?? input.suit);
+  const rawSuit = typeof input === "number" ? (input & (0x3 << 4)) : (input.standardcardSuit ?? input.suit);
   const val = rawSuit as MotelyStandardcardSuit;
   if (val == null) return null;
   return SUITS[val] ?? null;
@@ -267,4 +267,12 @@ export function decodeMotelyItemToJamlCard(input: MotelyItemInput, scale?: numbe
       scale,
     },
   };
+}
+
+export function legendaryItemsForAnte(
+  legendaryOrder: readonly { ante: number; item: MotelyItemInput }[] | undefined,
+  ante: number,
+): MotelyItemInput[] {
+  if (!legendaryOrder) return [];
+  return legendaryOrder.filter((e) => e.ante === ante).map((e) => e.item);
 }

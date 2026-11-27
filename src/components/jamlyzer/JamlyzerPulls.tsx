@@ -6,7 +6,7 @@ import { JimboInnerPanel } from "../../ui/panel.js";
 import { JimboText } from "../../ui/jimboText.js";
 import { JimboRow } from "../../ui/JimboLayout.js";
 import { JamlVoucher } from "../GameCard.js";
-import { decodeMotelyItem } from "../../decode/motelyItemDecoder.js";
+import { decodeMotelyItem, type MotelyItemInput } from "../../decode/motelyItemDecoder.js";
 import type { ParsedJamlClause } from "../../lib/jaml/parseClauses.js";
 import { voucherDisplayName } from "./names.js";
 import { itemTypeOfCategory, selectHighlight } from "./highlight.js";
@@ -15,10 +15,11 @@ import { JamlyzerItemCard } from "./JamlyzerItemCard.js";
 export interface JamlyzerPullsProps {
   ante: MotelyJamlyzerAnteResult;
   matches: Map<string, ParsedJamlClause[]>;
+  legendaryItems?: readonly MotelyItemInput[];
 }
 
 /** Extra-card pulls (Judgement, Wraith, tags, …) and the voucher sequence. */
-export function JamlyzerPulls({ ante, matches }: JamlyzerPullsProps) {
+export function JamlyzerPulls({ ante, matches, legendaryItems = [] }: JamlyzerPullsProps) {
   const pulls = ante.pulls;
   const groups = [
     { title: "Judgement jokers", items: pulls.judgementJokers },
@@ -30,7 +31,7 @@ export function JamlyzerPulls({ ante, matches }: JamlyzerPullsProps) {
     { title: "Riff-Raff jokers", items: pulls.riffRaffJokers },
     { title: "Rare tag jokers", items: pulls.rareTagJokers },
     { title: "Uncommon tag jokers", items: pulls.uncommonTagJokers },
-    { title: "Legendary jokers", items: pulls.legendaryJokers },
+    { title: "Legendary jokers", items: legendaryItems },
   ].filter((g) => g.items.length > 0);
 
   if (groups.length === 0 && pulls.voucherSequence.length === 0) return null;

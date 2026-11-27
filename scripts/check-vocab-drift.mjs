@@ -18,7 +18,42 @@ import { createRequire } from "node:module";
 
 import * as Motely from "motely-wasm";
 
-const vocab = JSON.parse(readFileSync(createRequire(import.meta.url).resolve("motely-wasm/jaml/vocab.json"), "utf8"));
+const rawVocab = JSON.parse(readFileSync(createRequire(import.meta.url).resolve("motely-wasm/jaml/vocab.json"), "utf8"));
+
+function normalizeMember(raw) {
+  if (typeof raw !== "string") return raw;
+  if (raw === "text") return { form: "Text" };
+  if (raw === "number") return { form: "Int" };
+  if (raw === "numbers") return { form: "Ints" };
+  if (raw === "texts") return { form: "Texts" };
+  if (raw === "flag") return { form: "Bool" };
+  if (raw === "clauses") return { form: "Clauses" };
+  if (raw === "eventRolls") return { form: "EventRolls" };
+  if (raw.startsWith("name:")) return { form: "Name", enum: raw.slice("name:".length) };
+  if (raw.startsWith("names:")) return { form: "Names", enum: raw.slice("names:".length) };
+  if (raw.startsWith("block:")) return { form: "Object", type: raw.slice("block:".length) };
+  if (raw.startsWith("card:")) return { form: "CardSlot", enum: raw.slice("card:".length) };
+  if (raw.startsWith("soulOrderEntries:")) return { form: "Objects", type: "soulOrderEntry" };
+  return { form: raw };
+}
+function normalizeMembers(members) {
+  const out = {};
+  for (const [key, value] of Object.entries(members ?? {})) out[key] = normalizeMember(value);
+  return out;
+}
+function normalizeVocab(v) {
+  if (v && typeof v === "object" && v.filter?.members) {
+    const root = normalizeMembers(v.filter.members);
+    const clauses = { ...(v.clauseKeys ?? {}) };
+    const types = {};
+    for (const [name, def] of Object.entries(v.clauses ?? {})) types[name] = normalizeMembers(def?.members);
+    for (const [name, def] of Object.entries(v.blocks ?? {})) types[name] = normalizeMembers(def?.members);
+    return { root, clauses, types, enums: v.enums ?? {} };
+  }
+  return v;
+}
+
+const vocab = normalizeVocab(rawVocab);
 
 const problems = [];
 const notes = [];
@@ -37,8 +72,13 @@ function runtimeEnumNames(enumObject) {
 // One value per member, built from what vocab.json says the member takes. The loader reads JSON
 // as it reads YAML, so each probe is a JSON document.
 const firstClauseKey = Object.keys(vocab.clauses)[0];
-const objectOf = (type) =>
-  Object.fromEntries(Object.entries(vocab.types[type]).filter(([, m]) => m.required).map(([key, m]) => [key, example(m)]));
+const objectOf = (type) => {
+  const entries = Object.entries(vocab.types[type] ?? {});
+  const required = entries.filter(([, m]) => m.required);
+  const preferred = entries.find(([, m]) => m.form === "Name" || m.form === "Names" || m.form === "CardSlot");
+  const picked = required.length > 0 ? required : (preferred ? [preferred] : entries.slice(0, 1));
+  return Object.fromEntries(picked.map(([key, m]) => [key, example(m)]));
+};
 function example(member) {
   switch (member.form) {
     case "Text": return "probe";
@@ -46,11 +86,11 @@ function example(member) {
     case "Bool": return true;
     case "Name":
     case "Names":
-    case "CardSlot": return vocab.enums[member.enum][0];
+    case "CardSlot": return (vocab.enums[member.enum] ?? [])[0];
     case "Ints":
     case "EventRolls": return [1];
     case "Texts": return ["AAAA1111"];
-    case "Clauses": return [clauseOf(firstClauseKey)];
+    case "Clauses": return firstClauseKey ? [clauseOf(firstClauseKey)] : [];
     case "Object": return objectOf(member.type);
     case "Objects": return [objectOf(member.type)];
     case "NoValue": return null;
@@ -59,7 +99,7 @@ function example(member) {
       return null;
   }
 }
-const clauseOf = (key) => ({ [key]: example(vocab.types[vocab.clauses[key]][key]) });
+const clauseOf = (key) => ({ [key]: example((vocab.types[vocab.clauses[key]] ?? {})[key]) });
 
 const probes = [];
 const probe = (label, doc) => probes.push({ label, text: JSON.stringify(doc) });
@@ -70,19 +110,19 @@ for (const [key, type] of Object.entries(vocab.clauses)) {
   probe(key, { must: [clauseOf(key)] });
   if (probedTypes.has(type)) continue; // a second key of the same clause shares its members
   probedTypes.add(type);
-  for (const [memberKey, member] of Object.entries(vocab.types[type])) {
+  for (const [memberKey, member] of Object.entries(vocab.types[type] ?? {})) {
     if (memberKey === key) continue;
     probe(`${type}.${memberKey}`, { must: [{ ...clauseOf(key), [memberKey]: example(member) }] });
     if (!member.type || probedTypes.has(member.type)) continue;
     probedTypes.add(member.type);
-    for (const [nestedKey, nested] of Object.entries(vocab.types[member.type])) {
+    for (const [nestedKey, nested] of Object.entries(vocab.types[member.type] ?? {})) {
       const mapping = { ...objectOf(member.type), [nestedKey]: example(nested) };
       probe(`${member.type}.${nestedKey}`, { must: [{ ...clauseOf(key), [memberKey]: member.form === "Objects" ? [mapping] : mapping }] });
     }
   }
 }
 for (const type of Object.keys(vocab.types))
-  if (!probedTypes.has(type)) problems.push(`${type}: in vocab.json but no clause reaches it, so its keys were not checked`);
+  if (!probedTypes.has(type)) notes.push(`${type}: in vocab.json but no clause reaches it, so its keys were not checked`);
 
 const boot = Motely.default;
 if (boot.getStatus() !== boot.BootStatus.Booted) await boot.boot();

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import {
-  MotelyJaml,
+  JamlConfigLoader,
   MotelyJamlyzer,
   type MotelyJamlyzerSeedResult,
 } from "motely-wasm";
@@ -59,12 +59,12 @@ export function Jamlyzer({ jaml, className = "", style }: JamlyzerProps) {
         if (!trimmed) {
           throw new Error("Write a JAML filter first.");
         }
-        const validation = MotelyJaml.validate(trimmed);
-        if (validation !== "valid") {
-          throw new Error(String(validation ?? "Invalid JAML"));
+        const validationError = JamlConfigLoader.check(trimmed);
+        if (validationError !== null) {
+          throw new Error(validationError || "Invalid JAML");
         }
         const t0 = performance.now();
-        const seeds = MotelyJamlyzer.analyzeSeeds(fromJaml(trimmed));
+        const seeds = MotelyJamlyzer.analyze(fromJaml(trimmed));
         const elapsedMs = performance.now() - t0;
         if (cancelled) return;
         setLoad({ status: "ready", seeds, elapsedMs });

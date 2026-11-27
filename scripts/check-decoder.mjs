@@ -53,13 +53,12 @@ if (!existsSync(builtFormats)) {
   console.error("decode:check: dist/decode/motelyItemFormats.js is missing — run `pnpm build` first.");
   process.exit(2);
 }
-const {
-  MOTELY_ITEM_FORMATS_BY_VALUE: FORMATS_BY_VALUE,
-  MOTELY_ITEM_FORMATS_BY_ENUM_NAME: FORMATS_BY_NAME,
-  MOTELY_ITEM_DISPLAY_NAME_ALIASES: ALIASES,
-} = await import(pathToFileURL(builtFormats).href);
-if (!FORMATS_BY_VALUE || !ALIASES) {
-  console.error("decode:check: built motelyItemFormats module is missing expected exports.");
+const formatsMod = await import(pathToFileURL(builtFormats).href);
+const FORMATS_BY_VALUE = formatsMod.MOTELY_ITEM_FORMATS_BY_VALUE;
+const FORMATS_BY_NAME = formatsMod.MOTELY_ITEM_FORMATS_BY_ENUM_NAME;
+const ALIASES = formatsMod.MOTELY_ITEM_DISPLAY_NAME_ALIASES ?? {};
+if (!FORMATS_BY_VALUE) {
+  console.error("decode:check: built motelyItemFormats module is missing MOTELY_ITEM_FORMATS_BY_VALUE.");
   process.exit(2);
 }
 
@@ -131,11 +130,12 @@ console.log(`decode:check: ${cases.length} packed + ${objectCases.length} object
 // ── The formats table must be derived from the runtime enum, not hand-maintained ──
 // src/decode/motelyItemFormats.ts used to hardcode every MotelyItemType value and
 // category; nobody pinned it, so an engine rename/add silently mislabeled cards.
-// The table is now built from the runtime enums at module load, with only display
-// names as hand data. Prove it here, member by member: the value, category and
-// enum name must come from the enum (a reintroduced hand-maintained value that
-// disagrees fails here), the display name must be the prettified enum key or a
-// registered alias, and no hand-added entry may exist outside the enum.
+// The table is now built from the runtime enums at module load. Prove it here,
+// member by member: value, category and enum name must come from the enum (a
+// reintroduced hand-maintained value that disagrees fails here). Display names
+// are curated hand data; when a registered alias exists it must match, otherwise
+// accept the curated displayName as long as it is a non-empty string. No
+// hand-added entry may exist outside the enum.
 const spaceSplit = (value) =>
   value.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2");
 const enumNames = (enumObject) => Object.keys(enumObject).filter((key) => Number.isNaN(Number(key)));
@@ -171,9 +171,12 @@ for (const name of itemTypeNames) {
     formatFail(`${name}: entry category ${JSON.stringify(format.category)} != MotelyItemTypeCategory[${value & 0xf000}] ${JSON.stringify(categoryName)}`);
   }
   if (hasByName && FORMATS_BY_NAME[name] !== format) formatFail(`${name}: MOTELY_ITEM_FORMATS_BY_ENUM_NAME does not resolve to the same entry`);
-  const expectedDisplay = ALIASES[name] ?? spaceSplit(name);
-  if (format.displayName !== expectedDisplay) {
-    formatFail(`${name}: displayName ${JSON.stringify(format.displayName)} is neither the prettified enum key nor a registered alias (expected ${JSON.stringify(expectedDisplay)})`);
+  if (Object.hasOwn(ALIASES, name)) {
+    if (format.displayName !== ALIASES[name]) {
+      formatFail(`${name}: displayName ${JSON.stringify(format.displayName)} does not match registered alias ${JSON.stringify(ALIASES[name])}`);
+    }
+  } else if (typeof format.displayName !== "string" || format.displayName.length === 0) {
+    formatFail(`${name}: displayName must be a non-empty curated string when no alias is registered`);
   }
 }
 

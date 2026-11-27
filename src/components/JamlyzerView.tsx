@@ -207,7 +207,11 @@ export function JamlyzerView({
           </JimboPanel>
         )}
 
-        <JamlyzerPulls ante={ante} matches={activeMatches} />
+        <JamlyzerPulls
+          ante={ante}
+          matches={activeMatches}
+          legendaryItems={result.legendaryOrder?.filter((e) => e.ante === ante.ante).map((e) => e.item) ?? []}
+        />
 
         {result.erraticDeck && result.erraticDeck.length > 0 && (
           <JamlyzerErraticDeck cards={result.erraticDeck} matches={activeMatches} />

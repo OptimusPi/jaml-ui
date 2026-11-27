@@ -259,6 +259,7 @@ export const MOTELY_ITEM_FORMATS_BY_VALUE = Object.freeze({
   61443: Object.freeze({ value: 61443, enumName: "PlanetExcludedByStream", displayName: "Planet Excluded By Stream", category: "Invalid" }),
   61444: Object.freeze({ value: 61444, enumName: "TarotExcludedByStream", displayName: "Tarot Excluded By Stream", category: "Invalid" }),
   61445: Object.freeze({ value: 61445, enumName: "SpectralExcludedByStream", displayName: "Spectral Excluded By Stream", category: "Invalid" }),
+  61446: Object.freeze({ value: 61446, enumName: "StandardCardExcludedByStream", displayName: "Standard Card Excluded By Stream", category: "Invalid" }),
 });
 
 export const MOTELY_ITEM_FORMATS_BY_ENUM_NAME = Object.freeze({
@@ -455,6 +456,7 @@ export const MOTELY_ITEM_FORMATS_BY_ENUM_NAME = Object.freeze({
   SpaceJoker: MOTELY_ITEM_FORMATS_BY_VALUE[21515],
   SpareTrousers: MOTELY_ITEM_FORMATS_BY_VALUE[21541],
   SpectralExcludedByStream: MOTELY_ITEM_FORMATS_BY_VALUE[61445],
+  StandardCardExcludedByStream: MOTELY_ITEM_FORMATS_BY_VALUE[61446],
   Splash: MOTELY_ITEM_FORMATS_BY_VALUE[20516],
   SquareJoker: MOTELY_ITEM_FORMATS_BY_VALUE[20524],
   SteelJoker: MOTELY_ITEM_FORMATS_BY_VALUE[21512],

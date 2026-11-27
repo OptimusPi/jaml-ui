@@ -4,10 +4,10 @@ import { useMemo } from "react";
 import type { MotelyItem } from "motely-wasm";
 import { JamlGameCard } from "../GameCard.js";
 import { JimboBadge } from "../../ui/JimboBadge.js";
-import { decodeMotelyItemToJamlCard } from "../../decode/motelyItemDecoder.js";
+import { decodeMotelyItemToJamlCard, type MotelyItemInput } from "../../decode/motelyItemDecoder.js";
 
 export interface JamlyzerItemCardProps {
-  item: MotelyItem;
+  item: MotelyItemInput;
   scale?: number;
   /** Glow class from selectHighlight, applied to the card itself. */
   highlight?: string;

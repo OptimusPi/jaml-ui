@@ -44,9 +44,9 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "vite build",
+    "build": "tsdown",
     "dev": "storybook dev --port 3000 --host 0.0.0.0",
-    "dev:watch": "vite build --watch",
+    "dev:watch": "tsdown --watch",
     "jaml:mcp": "node scripts/jaml-mcp-server.mjs",
     "typecheck": "tsc --noEmit --pretty false",
     "typecheck:all": "npm run typecheck",
@@ -84,7 +84,7 @@
   "author": "pifreak",
   "license": "MIT",
   "dependencies": {
-    "motely-wasm": "^32.1.0",
+    "motely-wasm": "^32.3.0",
     "react-icons": "^5.7.0",
     "yaml": "^2.9.1"
   },
@@ -113,7 +113,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "jsdom": "^30.1.3",
-    "motely-wasm": "^32.1.0",
+    "motely-wasm": "^32.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "storybook": "^10.6.7",

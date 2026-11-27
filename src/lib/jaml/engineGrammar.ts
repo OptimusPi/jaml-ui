@@ -1,8 +1,7 @@
 // The filter grammar, read from the engine package: motely-wasm/jaml/vocab.json is written by
-// the engine's own tests from what its loader binds (keys and members off YamlDotNet's static
-// type inspector, names off the enums). Nothing in this file lists a key or a name.
+// the engine's own tests from what its loader binds. Nothing in this file lists a key or a name.
 
-import vocab from "motely-wasm/jaml/vocab.json" with { type: "json" };
+import vocabJson from "motely-wasm/jaml/vocab.json" with { type: "json" };
 
 /** What a member takes: `form` is the engine's word for its shape, `enum` the name list it draws from, `type` the nested mapping. */
 export interface GrammarMember {
@@ -23,7 +22,50 @@ export interface Grammar {
   enums: Record<string, string[]>;
 }
 
-export const GRAMMAR = vocab as Grammar;
+type RawMember = string | { form: string; enum?: string; type?: string; required?: boolean };
+
+function normalizeMember(raw: RawMember): GrammarMember {
+  if (typeof raw !== "string") return raw;
+  if (raw === "text") return { form: "Text" };
+  if (raw === "number") return { form: "Int" };
+  if (raw === "numbers") return { form: "Ints" };
+  if (raw === "texts") return { form: "Texts" };
+  if (raw === "flag") return { form: "Bool" };
+  if (raw === "clauses") return { form: "Clauses" };
+  if (raw === "eventRolls") return { form: "EventRolls" };
+  if (raw.startsWith("name:")) return { form: "Name", enum: raw.slice("name:".length) };
+  if (raw.startsWith("names:")) return { form: "Names", enum: raw.slice("names:".length) };
+  if (raw.startsWith("block:")) return { form: "Object", type: raw.slice("block:".length) };
+  if (raw.startsWith("card:")) return { form: "CardSlot", enum: raw.slice("card:".length) };
+  if (raw.startsWith("soulOrderEntries:")) return { form: "Objects", type: "soulOrderEntry" };
+  return { form: raw };
+}
+
+function normalizeMembers(members: Record<string, RawMember> | undefined): Record<string, GrammarMember> {
+  const out: Record<string, GrammarMember> = {};
+  for (const [key, value] of Object.entries(members ?? {})) out[key] = normalizeMember(value);
+  return out;
+}
+
+function normalizeVocab(v: any): Grammar {
+  // New schema: { filter: { members }, clauseKeys, clauses: { name: { keys, members } }, blocks: { name: { members } }, enums }
+  if (v && typeof v === "object" && v.filter?.members) {
+    const root = normalizeMembers(v.filter.members);
+    const clauses: Record<string, string> = { ...(v.clauseKeys ?? {}) };
+    const types: Record<string, Record<string, GrammarMember>> = {};
+    for (const [name, def] of Object.entries<any>(v.clauses ?? {})) {
+      types[name] = normalizeMembers(def?.members);
+    }
+    for (const [name, def] of Object.entries<any>(v.blocks ?? {})) {
+      types[name] = normalizeMembers(def?.members);
+    }
+    return { root, clauses, types, enums: v.enums ?? {} };
+  }
+  // Old schema passthrough.
+  return v as Grammar;
+}
+
+export const GRAMMAR = normalizeVocab(vocabJson);
 
 const clauseTypes = new Set(Object.values(GRAMMAR.clauses));
 
