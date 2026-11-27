@@ -8,7 +8,7 @@ const meta = {
 } satisfies Meta<typeof JamlCodeEditor>;
 export default meta;
 
-// Seeded so you can immediately exercise the jaml-lang typeahead:
+// Seeded so you can immediately exercise the JAML typeahead:
 //  • put the cursor after `joker: ` and type `Bl` → Blueprint / BlueJoker narrow in
 //  • change `Blueprint` to a bogus name → the linter underlines it (red squiggle)
 //  • hit Ctrl-Space on an empty value for the full context-aware list

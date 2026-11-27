@@ -1,4 +1,5 @@
-import { getCompletions, getDiagnostics, getHover, Severity, Vocab } from "jaml-lang";
+import bootsharp, { JamlConfigLoader } from "motely-wasm";
+import { GRAMMAR, namesFor } from "../lib/jaml/engineGrammar.js";
 import type { JamlIdeMode } from "../components/JamlIdeToolbar.js";
 import type { JamlIdeSearchResult } from "../components/JamlIde.js";
 import type { JamlVisualClause, JamlVisualFilter, JamlZone } from "../components/JamlIdeVisual.js";
@@ -14,19 +15,23 @@ function prefixName(base: string, prefix?: string): string {
   return clean ? `${clean}_${base}` : base;
 }
 
-function formatDiagnostics(text: string) {
-  const sevLabel: Record<number, string> = {
-    [Severity.Error]: "error",
-    [Severity.Warning]: "warning",
-    [Severity.Information]: "info",
-    [Severity.Hint]: "hint",
-  };
-  return getDiagnostics(text).map((d) => ({
-    severity: sevLabel[d.severity] ?? String(d.severity),
-    line: d.range.start.line + 1,
-    column: d.range.start.character + 1,
-    message: d.message,
-  }));
+async function ensureBooted(): Promise<void> {
+  if (bootsharp.getStatus() !== bootsharp.BootStatus.Booted) await bootsharp.boot();
+}
+
+async function formatDiagnostics(text: string) {
+  await ensureBooted();
+  const message = JamlConfigLoader.check(text);
+  if (!message) return [];
+  const m = /\bline (\d+)\b/i.exec(message);
+  return [
+    {
+      severity: "error",
+      line: m ? Math.max(1, Number(m[1])) : 1,
+      column: 1,
+      message,
+    },
+  ];
 }
 
 function resolveOffset(text: string, input: Record<string, unknown>): number {
@@ -43,8 +48,39 @@ function resolveOffset(text: string, input: Record<string, unknown>): number {
   return Math.min(offset + character, text.length);
 }
 
+function basicCompletions(text: string, offset: number) {
+  const before = text.slice(0, offset);
+  const lineStart = before.lastIndexOf("\n") + 1;
+  const line = before.slice(lineStart);
+  const valueOf = /^\s*-?\s*(\w+):\s*\[?(?:[\w-]+,\s*)*[\w-]*$/.exec(line);
+  if (valueOf) {
+    const list = namesFor(valueOf[1]);
+    if (list) {
+      return list.map((label) => ({
+        label,
+        kind: "enum",
+        detail: valueOf[1],
+        insertText: label,
+      }));
+    }
+  }
+  const keys = new Set<string>([
+    ...Object.keys(GRAMMAR.root ?? {}),
+    ...Object.keys(GRAMMAR.clauses ?? {}),
+  ]);
+  for (const members of Object.values(GRAMMAR.types ?? {})) {
+    for (const key of Object.keys(members ?? {})) keys.add(key);
+  }
+  return Array.from(keys).map((label) => ({
+    label,
+    kind: "field",
+    detail: "JAML key",
+    insertText: `${label}: `,
+  }));
+}
+
 /**
- * Pure client-side JAML language tools backed by `jaml-lang`.
+ * Pure client-side JAML language tools backed by motely-wasm and its vocab.
  * Exposes validation, completions, hover docs, and Motely vocabulary directly
  * to Chrome WebMCP (`navigator.modelContext`) without any backend MCP server.
  */
@@ -67,9 +103,9 @@ export function createJamlLangWebMcpTools(
         required: ["text"],
       },
       annotations: { readOnlyHint: true, idempotentHint: true },
-      execute: (input) => {
+      execute: async (input) => {
         const text = String(input.text ?? "");
-        const diagnostics = formatDiagnostics(text);
+        const diagnostics = await formatDiagnostics(text);
         return {
           valid: diagnostics.every((d) => d.severity !== "error"),
           diagnosticCount: diagnostics.length,
@@ -99,14 +135,15 @@ export function createJamlLangWebMcpTools(
       annotations: { readOnlyHint: true, idempotentHint: true },
       execute: (input) => {
         const kind = typeof input.kind === "string" && input.kind.trim() ? input.kind.trim() : null;
+        const enums = GRAMMAR.enums ?? {};
         if (kind) {
-          const hit = Object.entries(Vocab.Enums).find(
+          const hit = Object.entries(enums).find(
             ([k]) => k.toLowerCase() === kind.toLowerCase(),
           );
           if (!hit) {
             return {
               error: `Unknown vocab kind "${kind}".`,
-              availableKinds: Object.keys(Vocab.Enums),
+              availableKinds: Object.keys(enums),
             };
           }
           const query = typeof input.query === "string" ? input.query.trim().toLowerCase() : "";
@@ -121,10 +158,10 @@ export function createJamlLangWebMcpTools(
         }
 
         return {
-          rootKeys: Vocab.RootKeys,
-          discriminators: Vocab.Discriminators,
+          rootKeys: Object.keys(GRAMMAR.root ?? {}),
+          clauseKeys: Object.keys(GRAMMAR.clauses ?? {}),
           enumGroups: Object.fromEntries(
-            Object.entries(Vocab.Enums).map(([k, v]) => [k, v.length]),
+            Object.entries(enums).map(([k, v]) => [k, Array.isArray(v) ? v.length : 0]),
           ),
         };
       },
@@ -147,15 +184,10 @@ export function createJamlLangWebMcpTools(
       annotations: { readOnlyHint: true, idempotentHint: true },
       execute: (input) => {
         const text = String(input.text ?? "");
-        const items = getCompletions(text, resolveOffset(text, input));
+        const items = basicCompletions(text, resolveOffset(text, input));
         return {
           count: items.length,
-          items: items.slice(0, 60).map((c) => ({
-            label: c.label,
-            kind: c.kind,
-            detail: c.detail,
-            insertText: c.insertText,
-          })),
+          items: items.slice(0, 60),
         };
       },
     },
@@ -176,11 +208,24 @@ export function createJamlLangWebMcpTools(
       annotations: { readOnlyHint: true, idempotentHint: true },
       execute: (input) => {
         const text = String(input.text ?? "");
-        const hover = getHover(text, resolveOffset(text, input));
-        return {
-          found: Boolean(hover),
-          markdown: hover?.markdown ?? null,
-        };
+        const offset = resolveOffset(text, input);
+        const before = text.slice(0, offset);
+        const after = text.slice(offset);
+        const left = (before.match(/[\w-]+$/) ?? [""])[0];
+        const right = (after.match(/^[\w-]+/) ?? [""])[0];
+        const word = `${left}${right}`;
+        if (!word) return { found: false, markdown: null };
+        const list = namesFor(word);
+        if (list) {
+          return {
+            found: true,
+            markdown: `**${word}** — accepts: ${list.slice(0, 20).join(", ")}${list.length > 20 ? ", ..." : ""}`,
+          };
+        }
+        if (word in (GRAMMAR.root ?? {}) || word in (GRAMMAR.clauses ?? {})) {
+          return { found: true, markdown: `**${word}** — JAML key` };
+        }
+        return { found: false, markdown: null };
       },
     },
   ];
@@ -218,9 +263,9 @@ export function createJamlIdeWebMcpTools(
         "Read the current JAML document, active IDE tab, visual clauses, and validation diagnostics.",
       inputSchema: { type: "object", properties: {} },
       annotations: { readOnlyHint: true, idempotentHint: true },
-      execute: () => {
+      execute: async () => {
         const jaml = controller.getJaml();
-        const diagnostics = formatDiagnostics(jaml);
+        const diagnostics = await formatDiagnostics(jaml);
         return {
           mode: controller.getMode(),
           availableModes: controller.getAvailableModes(),
@@ -243,10 +288,10 @@ export function createJamlIdeWebMcpTools(
         required: ["jaml"],
       },
       annotations: { readOnlyHint: false, idempotentHint: true },
-      execute: (input) => {
+      execute: async (input) => {
         const next = String(input.jaml ?? "");
         controller.setJaml(next);
-        const diagnostics = formatDiagnostics(next);
+        const diagnostics = await formatDiagnostics(next);
         return {
           updated: true,
           valid: diagnostics.every((d) => d.severity !== "error"),

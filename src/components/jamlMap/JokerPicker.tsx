@@ -1,6 +1,6 @@
 "use client";
 import React, { useState, useMemo } from "react";
-import { Vocab } from "jaml-lang";
+import { GRAMMAR } from "../../lib/jaml/engineGrammar.js";
 import { JokerRarityTier } from "./jokerRarity.js";
 import { JimboSprite } from "../../ui/sprites.js";
 import { JimboText } from "../../ui/jimboText.js";
@@ -19,7 +19,7 @@ import type { SlotSelection } from "./MysterySlot.js";
 // JokerRarity re-aliases the local rarity tier — kept for public-API stability.
 export type JokerRarity = JokerRarityTier;
 
-// Rarity membership comes straight from jaml-lang's generated vocab — itself
+// Rarity membership comes straight from motely-wasm's generated vocab — itself
 // generated from the Motely engine — so it can never drift from the engine.
 // Engine keys are PascalCase ids (e.g. "GreedyJoker"); our sprite names are
 // spaced (e.g. "Greedy Joker"), so both are normalized to lowercase-
@@ -34,12 +34,12 @@ const DISPLAY_NAME_ALIASES: Record<string, string> = {
 const normalizedKeySet = (names: readonly string[]): Set<string> =>
   new Set(names.map(normalizeJokerName));
 
-const UNCOMMON_KEYS = normalizedKeySet(Vocab.Enums.MotelyJokerUncommon);
-const RARE_KEYS = normalizedKeySet(Vocab.Enums.MotelyJokerRare);
-const COMMON_KEYS = normalizedKeySet(Vocab.Enums.MotelyJokerCommon);
+const UNCOMMON_KEYS = normalizedKeySet(GRAMMAR.enums.MotelyJokerUncommon ?? []);
+const RARE_KEYS = normalizedKeySet(GRAMMAR.enums.MotelyJokerRare ?? []);
+const COMMON_KEYS = normalizedKeySet(GRAMMAR.enums.MotelyJokerCommon ?? []);
 // Legendary jokers are the engine's full joker set minus the three named tiers.
 const LEGENDARY_KEYS = new Set(
-  Vocab.Enums.MotelyJoker.map(normalizeJokerName)
+  (GRAMMAR.enums.MotelyJoker ?? []).map(normalizeJokerName)
     .filter((key) => !COMMON_KEYS.has(key) && !UNCOMMON_KEYS.has(key) && !RARE_KEYS.has(key)),
 );
 
