@@ -161,9 +161,14 @@ export function JamlMapEditor({
   return (
     <JimboBox className="j-map-editor">
       <JimboBox className="j-map-editor__header">
-        <JimboText size="md" tone="white" className="j-map-editor__title">
-          Jaml Visual Builder
-        </JimboText>
+        <JimboBox className="j-map-editor__header-top">
+          <JimboText size="sm" tone="grey" className="j-map-editor__eyebrow">
+            Low-code editor
+          </JimboText>
+          <JimboText size="lg" tone="white" className="j-map-editor__title">
+            Map Builder
+          </JimboText>
+        </JimboBox>
         <JimboTabs
           tabs={[
             { id: "must", label: "Must" },
@@ -179,25 +184,25 @@ export function JamlMapEditor({
         {Array.from({ length: 40 }, (_, i) => i).map((a) => (
           <JimboBox key={a} className="j-map-editor__ante-page">
             <JimboInnerPanel className="j-map-editor__ante-card">
-              <JimboText size="lg" tone="white" className="j-map-editor__ante-title">
+              <JimboText size="sm" tone="grey" className="j-map-editor__ante-title">
                 Ante {a}
               </JimboText>
 
               <JimboRow justify="between" align="end" className="j-map-editor__blinds-row">
                 <JimboStack align="center" gap="xs">
-                  <JimboText size="xs" tone="grey">Voucher</JimboText>
+                  <JimboText size="micro" tone="grey" className="j-map-editor__blind-label">Voucher</JimboText>
                   {renderSlot(a, `ante_${a}_voucher`, 42, "Vouchers", "voucher")}
                 </JimboStack>
                 <JimboStack align="center" gap="xs">
-                  <JimboText size="xs" tone="grey">Small</JimboText>
+                  <JimboText size="micro" tone="grey" className="j-map-editor__blind-label">Small</JimboText>
                   {renderSlot(a, `ante_${a}_tag_small`, 42, "tags", "tag")}
                 </JimboStack>
                 <JimboStack align="center" gap="xs">
-                  <JimboText size="xs" tone="grey">Big</JimboText>
+                  <JimboText size="micro" tone="grey" className="j-map-editor__blind-label">Big</JimboText>
                   {renderSlot(a, `ante_${a}_tag_big`, 42, "tags", "tag")}
                 </JimboStack>
                 <JimboStack align="center" gap="xs">
-                  <JimboText size="xs" tone="grey">Boss</JimboText>
+                  <JimboText size="micro" tone="grey" className="j-map-editor__blind-label">Boss</JimboText>
                   {renderSlot(a, `ante_${a}_boss`, 42, "BlindChips", "boss")}
                 </JimboStack>
               </JimboRow>

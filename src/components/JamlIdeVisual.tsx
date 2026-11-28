@@ -125,16 +125,19 @@ export function JamlIdeVisual({ filter, onChange, onEditClause, onAddClause }: J
   return (
     <JimboBox ref={rootRef} className="j-ide-visual">
       <JimboInnerPanel className="j-jaml-ide-visual__top-matter">
+        <JimboText size="micro" tone="grey" className="j-jaml-ide-visual__section-label">
+          Filter Details
+        </JimboText>
         <JimboInlineEdit
           size="lg"
           tone="white"
           value={filter.name ?? ""}
-          placeholder="Untitled"
+          placeholder="Untitled filter"
           onChange={(e) => onChange({ ...filter, name: e.target.value })}
         />
         <JimboBox className="j-jaml-ide-visual__byline">
-          <JimboText size="micro" tone="white" className="j-jaml-ide-visual__by-label">
-            By
+          <JimboText size="micro" tone="grey" className="j-jaml-ide-visual__by-label">
+            Author
           </JimboText>
           <JimboInlineEdit
             size="sm"
@@ -149,7 +152,7 @@ export function JamlIdeVisual({ filter, onChange, onEditClause, onAddClause }: J
           tone="white"
           dim
           value={filter.description ?? ""}
-          placeholder="description"
+          placeholder="Add a short description..."
           onChange={(e) => onChange({ ...filter, description: e.target.value })}
         />
       </JimboInnerPanel>

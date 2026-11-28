@@ -105,8 +105,8 @@ export function JimboAddSlotTile({ zone, onTap, className }: JimboAddSlotTilePro
         .filter(Boolean)
         .join(" ")}
     >
-      <span className="j-add-slot-tile__glyph">?</span>
-      <span className="j-add-slot-tile__label">Add to {meta.label}</span>
+      <span className="j-add-slot-tile__glyph" aria-hidden="true">+</span>
+      <span className="j-add-slot-tile__label">Add clause</span>
     </button>
   );
 }

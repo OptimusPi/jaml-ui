@@ -46,6 +46,8 @@ export function JamlIdeToolbar({
     tabs.push({ id: "jamlyzer", label: "Test" });
   }
 
+  const hasActions = Boolean(onSearch || onLoadFile);
+
   return (
     <JimboBox className={`j-ide-toolbar ${className}`.trim()}>
       <JimboBox className="j-ide-toolbar__tabs">
@@ -56,19 +58,18 @@ export function JamlIdeToolbar({
         />
       </JimboBox>
 
-      {onSearch ? (
-        <JimboBox className="j-ide-toolbar__action">
-          <JimboButton tone="red" size="sm" onClick={onSearch}>
-            {isSearching ? "Stop" : "Search"}
-          </JimboButton>
-        </JimboBox>
-      ) : null}
-
-      {onLoadFile ? (
-        <JimboBox className="j-ide-toolbar__action">
-          <JimboButton tone="blue" size="sm" onClick={onLoadFile} disabled={isLoadingFile}>
-            {isLoadingFile ? "Loading..." : "Load File"}
-          </JimboButton>
+      {hasActions ? (
+        <JimboBox className="j-ide-toolbar__actions">
+          {onLoadFile ? (
+            <JimboButton tone="blue" size="sm" onClick={onLoadFile} disabled={isLoadingFile}>
+              {isLoadingFile ? "Loading..." : "Load File"}
+            </JimboButton>
+          ) : null}
+          {onSearch ? (
+            <JimboButton tone={isSearching ? "grey" : "red"} size="sm" onClick={onSearch}>
+              {isSearching ? "Stop Search" : "Search Seeds"}
+            </JimboButton>
+          ) : null}
         </JimboBox>
       ) : null}
     </JimboBox>
