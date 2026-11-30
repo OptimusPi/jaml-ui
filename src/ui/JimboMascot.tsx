@@ -19,6 +19,8 @@ export interface JimboMascotProps extends HTMLAttributes<HTMLDivElement> {
   size?: number;
   /** When present, tapping the mascot toggles a radial action menu. */
   menuItems?: JimboOrbitalMenuItem[];
+  /** Keep the mascot decorative even when menu items are supplied. */
+  menuHidden?: boolean;
   onMenuAction?: (action: string) => void;
 }
 
@@ -27,12 +29,13 @@ export function JimboMascot({
   mood = "idle",
   size = 96,
   menuItems,
+  menuHidden = false,
   onMenuAction,
   className = "",
   ...rest
 }: JimboMascotProps) {
   const [open, setOpen] = useState(false);
-  const interactive = Boolean(menuItems && menuItems.length > 0);
+  const interactive = !menuHidden && Boolean(menuItems && menuItems.length > 0);
 
   const handleClick = () => {
     if (interactive) setOpen((v) => !v);

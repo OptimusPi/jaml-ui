@@ -7,9 +7,9 @@
   }
 
   .j-select__trigger {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
     align-items: center;
-    justify-content: space-between;
     gap: var(--j-space-lg);
     min-width: 200px;
     min-height: var(--j-size-touch);

@@ -32,6 +32,12 @@ export {
 } from "./ui/JimboLayout.js";
 export { JimboGrid, type JimboGridProps } from "./ui/JimboGrid.js";
 export { JimboSpacer, type JimboSpacerProps } from "./ui/JimboSpacer.js";
+export {
+  JimboTape,
+  JimboTapeCell,
+  type JimboTapeProps,
+  type JimboTapeCellProps,
+} from "./ui/JimboTape.js";
 export { JimboDivider, type JimboDividerProps } from "./ui/JimboDivider.js";
 export { JimboStatusPill, type JimboStatusPillProps, type JimboStatus } from "./ui/JimboStatusPill.js";
 export { JimboErrorBlock, type JimboErrorBlockProps } from "./ui/JimboErrorBlock.js";

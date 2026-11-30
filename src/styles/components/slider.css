@@ -10,13 +10,14 @@
   }
 
   .j-slider__head {
-    display: flex;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    align-items: center;
     gap: var(--j-space-lg);
   }
 
   .j-slider__control {
-    display: flex;
+    display: grid;
     align-items: center;
     height: 28px;
     touch-action: none;

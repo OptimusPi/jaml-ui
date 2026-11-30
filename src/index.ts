@@ -46,9 +46,11 @@ export {
 
 export {
   DeckSprite,
+  StakeSprite,
   DECK_SPRITE_POS,
   STAKE_SPRITE_POS,
   type DeckSpriteProps,
+  type StakeSpriteProps,
 } from "./components/DeckSprite.js";
 
 export { StandardCard } from "./components/StandardCard.js";

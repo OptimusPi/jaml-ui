@@ -376,6 +376,15 @@
   --j-btn-shadow-color: var(--j-dark-green);
 }
 
+.j-btn--grey {
+  --j-btn-face-color: var(--j-grey);
+  --j-btn-shadow-color: var(--j-dark-grey);
+}
+
+.j-btn--grey .j-btn__face {
+  color: var(--j-darkest);
+}
+
 .j-btn--tarot {
   --j-btn-face-color: var(--j-tarot-btn);
   --j-btn-shadow-color: var(--j-tarot-btn-dark);
@@ -1336,6 +1345,43 @@
   }
 }
 
+
+/* ── PRNG tape ────────────────────────────────────────────────────────── */
+
+.j-tape {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14px, 1fr));
+  gap: 2px;
+  width: 100%;
+  font-family: var(--j-font-code);
+}
+
+.j-tape--sentinel {
+  min-width: 0;
+  height: 1px;
+}
+
+.j-tape-cell {
+  display: grid;
+  place-items: center;
+  min-width: 14px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--j-dark-grey);
+  color: var(--j-grey);
+  font-size: 9px;
+  line-height: 14px;
+  text-align: center;
+}
+
+.j-tape-cell--hit {
+  background: var(--j-gold);
+  color: var(--j-darkest);
+}
+
+.j-tape-cell--number {
+  padding: 0 2px;
+}
 
 /* ── Utility (extras not in the Layout Utilities block) ───────────────── */
 

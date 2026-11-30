@@ -3,7 +3,7 @@
 import React, { type ReactNode } from "react";
 import { FiX } from "react-icons/fi";
 import { JimboIconButton } from "./JimboIconButton.js";
-import { JIMBO_ZONE_META, type JimboZoneInput, type JimboZoneKey } from "./zoneMeta.js";
+import type { JimboZoneInput, JimboZoneKey } from "./zoneMeta.js";
 
 export interface JimboClauseCardProps {
   zone: JimboZoneInput;
@@ -89,7 +89,6 @@ export interface JimboAddSlotTileProps {
  */
 export function JimboAddSlotTile({ zone, onTap, className }: JimboAddSlotTileProps) {
   const normalized: JimboZoneKey = zone === "mustNot" ? "mustnot" : zone;
-  const meta = JIMBO_ZONE_META[normalized];
 
   return (
     <button

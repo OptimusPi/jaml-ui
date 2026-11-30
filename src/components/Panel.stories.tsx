@@ -18,11 +18,11 @@ export const Playground: Story = {
   render: (args) => (
     <Panel {...args} style={{ width: 320 }}>
       <Panel variant="inset">
-        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', alignItems: 'center' }}>
           <span>Ante</span>
           <Badge tone="orange">3 / 8</Badge>
         </div>
-        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', alignItems: 'center' }}>
           <span>Round</span>
           <Badge tone="red">7</Badge>
         </div>

@@ -18,7 +18,7 @@ export const Playground: Story = {};
 
 export const Rarities: Story = {
   render: () => (
-    <div style={{ display: 'flex', gap: 12 }}>
+    <div style={{ display: 'grid', gridAutoFlow: 'column', justifyContent: 'start', gap: 12 }}>
       <Badge tone="blue">Common</Badge>
       <Badge tone="green">Uncommon</Badge>
       <Badge tone="red">Rare</Badge>

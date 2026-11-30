@@ -7,8 +7,8 @@
   /* Room above the row for the arrow. */
   .j-tabs__list {
     position: relative;
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, max-content);
     justify-content: center;
     gap: var(--j-space-md);
     padding-top: 18px;
@@ -20,8 +20,8 @@
     left: var(--active-tab-left);
     width: var(--active-tab-width);
     height: 14px;
-    display: flex;
-    justify-content: center;
+    display: grid;
+    justify-items: center;
     pointer-events: none;
     transition:
       left var(--j-motion-ease),

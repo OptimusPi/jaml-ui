@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo } from "react";
-import type { MotelyItem } from "motely-wasm";
 import { JamlGameCard } from "../GameCard.js";
 import { JimboBadge } from "../../ui/JimboBadge.js";
 import { decodeMotelyItemToJamlCard, type MotelyItemInput } from "../../decode/motelyItemDecoder.js";

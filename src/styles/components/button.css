@@ -28,8 +28,10 @@
 
   .j-button__face {
     box-sizing: border-box;
-    display: flex;
-    align-items: flex-start;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
+    align-items: start;
     justify-content: center;
     gap: var(--j-space-md);
     padding: 4px 14px 8px;

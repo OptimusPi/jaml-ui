@@ -14,10 +14,14 @@ import { defineConfig } from 'tsdown';
  */
 const ASSET = /\.(png|ttf|woff2?)$/;
 
+interface AssetLoadContext {
+  emitFile(file: { type: 'asset'; name: string; source: Uint8Array }): string;
+}
+
 function emitAssetsAsFiles() {
   return {
     name: 'jaml-emit-assets-as-files',
-    async load(this: any, id: string) {
+    async load(this: AssetLoadContext, id: string) {
       const file = id.split('?')[0];
       if (!ASSET.test(file)) return null;
       const referenceId = this.emitFile({
@@ -33,8 +37,10 @@ function emitAssetsAsFiles() {
 export default defineConfig({
   entry: {
     index: 'src/index.ts',
+    core: 'src/core.ts',
     tokens: 'src/tokens.ts',
     ui: 'src/ui.ts',
+    webmcp: 'src/webmcp.ts',
     sprites: 'src/sprites/spriteData.ts',
     assets: 'src/assets.ts',
     motely: 'src/decode/motelyItemDecoder.ts',

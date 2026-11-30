@@ -7,6 +7,8 @@ export interface JimboSeedCopyChipProps {
   value: string;
   placeholder?: string;
   disabled?: boolean;
+  /** Let an empty placeholder be copied as an empty string. */
+  allowEmpty?: boolean;
   copiedLabel?: string;
   copiedDurationMs?: number;
   onCopy?: (value: string) => void;
@@ -22,6 +24,7 @@ export function JimboSeedCopyChip({
   value,
   placeholder = "--------",
   disabled = false,
+  allowEmpty = false,
   copiedLabel = "Copied!",
   copiedDurationMs = 2000,
   onCopy,
@@ -30,7 +33,7 @@ export function JimboSeedCopyChip({
 }: JimboSeedCopyChipProps) {
   const [copied, setCopied] = useState(false);
   const display = value.trim();
-  const canCopy = !disabled && display.length > 0;
+  const canCopy = !disabled && (allowEmpty || display.length > 0);
 
   const handleCopy = async () => {
     if (!canCopy) return;

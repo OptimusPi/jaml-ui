@@ -24,6 +24,14 @@ export interface Grammar {
 
 type RawMember = string | { form: string; enum?: string; type?: string; required?: boolean };
 
+interface RawVocab {
+  filter?: { members?: Record<string, RawMember> };
+  clauseKeys?: Record<string, string>;
+  clauses?: Record<string, { members?: Record<string, RawMember> }>;
+  blocks?: Record<string, { members?: Record<string, RawMember> }>;
+  enums?: Record<string, string[]>;
+}
+
 function normalizeMember(raw: RawMember): GrammarMember {
   if (typeof raw !== "string") return raw;
   if (raw === "text") return { form: "Text" };
@@ -47,25 +55,25 @@ function normalizeMembers(members: Record<string, RawMember> | undefined): Recor
   return out;
 }
 
-function normalizeVocab(v: any): Grammar {
+function normalizeVocab(v: RawVocab): Grammar {
   // New schema: { filter: { members }, clauseKeys, clauses: { name: { keys, members } }, blocks: { name: { members } }, enums }
-  if (v && typeof v === "object" && v.filter?.members) {
+  if (v.filter?.members) {
     const root = normalizeMembers(v.filter.members);
     const clauses: Record<string, string> = { ...(v.clauseKeys ?? {}) };
     const types: Record<string, Record<string, GrammarMember>> = {};
-    for (const [name, def] of Object.entries<any>(v.clauses ?? {})) {
-      types[name] = normalizeMembers(def?.members);
+    for (const [name, def] of Object.entries(v.clauses ?? {})) {
+      types[name] = normalizeMembers(def.members);
     }
-    for (const [name, def] of Object.entries<any>(v.blocks ?? {})) {
-      types[name] = normalizeMembers(def?.members);
+    for (const [name, def] of Object.entries(v.blocks ?? {})) {
+      types[name] = normalizeMembers(def.members);
     }
     return { root, clauses, types, enums: v.enums ?? {} };
   }
   // Old schema passthrough.
-  return v as Grammar;
+  return v as unknown as Grammar;
 }
 
-export const GRAMMAR = normalizeVocab(vocabJson);
+export const GRAMMAR = normalizeVocab(vocabJson as RawVocab);
 
 const clauseTypes = new Set(Object.values(GRAMMAR.clauses));
 
@@ -80,7 +88,10 @@ export const GRAMMAR_KEYS: readonly { key: string; where: "document" | "clause" 
   const seen = new Set<string>();
   const all: { key: string; where: "document" | "clause" | "member"; detail: string }[] = [];
   const add = (key: string, where: "document" | "clause" | "member", detail: string) => {
-    if (!seen.has(key)) (seen.add(key), all.push({ key, where, detail }));
+    if (!seen.has(key)) {
+      seen.add(key);
+      all.push({ key, where, detail });
+    }
   };
   for (const key of Object.keys(GRAMMAR.root)) add(key, "document", "document");
   for (const [key, type] of Object.entries(GRAMMAR.clauses)) add(key, "clause", `clause → ${type}`);

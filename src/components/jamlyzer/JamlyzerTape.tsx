@@ -8,6 +8,8 @@ import { JimboInnerPanel } from "../../ui/panel.js";
 import { JimboText } from "../../ui/jimboText.js";
 import { JimboBadge } from "../../ui/JimboBadge.js";
 import { JimboRow } from "../../ui/JimboLayout.js";
+import { JimboButton } from "../../ui/JimboButton.js";
+import { JimboTape, JimboTapeCell } from "../../ui/JimboTape.js";
 
 /**
  * The PRNG tape.
@@ -180,7 +182,7 @@ export function JamlyzerTape({
     <JimboPanel title="PRNG tape" tone="gold">
       <JimboRow wrap gap="sm" align="center">
         <JimboText size="xs" tone="grey">
-          roll offset <span style={{ fontFamily: "var(--j-font-code)" }}>{rollOffset}</span>
+          roll offset {rollOffset}
         </JimboText>
         <JimboBadge tone="purple" size="sm">{loaded} rolls</JimboBadge>
         <JimboBadge tone="purple" size="sm">{pages} pages</JimboBadge>
@@ -231,57 +233,25 @@ export function JamlyzerTape({
 
             {/* The tape itself. Dense on purpose — the pattern over hundreds of
                 rolls is the thing you came to see, not any single cell. */}
-            <div
-              style={{
-                display: "flex",
-                flexWrap: "wrap",
-                gap: "2px",
-                fontFamily: "var(--j-font-code)",
-              }}
-            >
-              {values.map((v, i) =>
-                s.kind === "bool" ? (
-                  <span
-                    key={i}
-                    title={`roll ${i} · ${v ? "hit" : "miss"}`}
-                    style={{
-                      width: 8,
-                      height: 14,
-                      borderRadius: 2,
-                      background: v ? "var(--j-gold)" : "var(--j-dark-grey)",
-                    }}
-                  />
-                ) : (
-                  <span
-                    key={i}
-                    title={`roll ${i}`}
-                    style={{
-                      minWidth: 14,
-                      height: 14,
-                      padding: "0 2px",
-                      borderRadius: 2,
-                      fontSize: 9,
-                      lineHeight: "14px",
-                      textAlign: "center",
-                      color: v ? "var(--j-darkest)" : "var(--j-grey)",
-                      background: v ? "var(--j-gold)" : "var(--j-dark-grey)",
-                    }}
-                  >
-                    {String(v)}
-                  </span>
-                ),
-              )}
-            </div>
+            <JimboTape>
+              {values.map((v, i) => (
+                <JimboTapeCell
+                  key={i}
+                  value={v}
+                  title={s.kind === "bool" ? `roll ${i} · ${v ? "hit" : "miss"}` : `roll ${i}`}
+                />
+              ))}
+            </JimboTape>
           </JimboInnerPanel>
         );
       })}
 
-      <div ref={sentinelRef} style={{ height: 1 }} />
+      <JimboTape ref={sentinelRef} className="j-tape--sentinel" aria-hidden />
 
       {status === "error" && (
-        <button type="button" className="j-btn j-btn--orange j-btn--full" onClick={() => void loadPage()}>
-          <span className="j-btn__face">Retry</span>
-        </button>
+        <JimboButton tone="orange" fullWidth onClick={() => void loadPage()}>
+          Retry
+        </JimboButton>
       )}
     </JimboPanel>
   );

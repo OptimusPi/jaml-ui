@@ -99,10 +99,13 @@ let stale = false;
 for (const [rel, css] of Object.entries(out)) {
   const path = root_ + rel;
   if (check) {
-    let current = '';
-    try {
-      current = readFileSync(path, 'utf8');
-    } catch {}
+    const current = (() => {
+      try {
+        return readFileSync(path, 'utf8');
+      } catch {
+        return '';
+      }
+    })();
     if (current !== css) {
       console.error(`stale: ${rel} (run pnpm tokens)`);
       stale = true;

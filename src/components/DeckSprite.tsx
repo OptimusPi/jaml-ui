@@ -43,6 +43,8 @@ const DECK_COLS = 7;
 const DECK_ROWS = 5;
 const STICKER_COLS = 5;
 const STICKER_ROWS = 3;
+const STICKER_WIDTH = 71;
+const STICKER_HEIGHT = 95;
 
 export interface DeckSpriteProps {
   /** Deck name — case-insensitive, "Deck" suffix tolerated (e.g. "Erratic Deck" → "erratic"). */
@@ -85,6 +87,33 @@ export function DeckSprite({ deck, stake, size = 50, className = "", style }: De
           backgroundPosition={`${(stakePos.x / (STICKER_COLS - 1)) * 100}% ${(stakePos.y / (STICKER_ROWS - 1)) * 100}%`}
         />
       ) : null}
+    </JimboSpriteStage>
+  );
+}
+
+export interface StakeSpriteProps {
+  /** Stake name — case-insensitive, "Stake" suffix tolerated. */
+  stake: string;
+  /** Rendered width in pixels. Height scales from the 71x95 sticker cell. */
+  size?: number;
+  className?: string;
+  style?: React.CSSProperties;
+}
+
+/** A single stake sticker from stickers.png, for pickers and compact summaries. */
+export function StakeSprite({ stake, size = 54, className = "", style }: StakeSpriteProps) {
+  const stakeKey = (stake || "white").toLowerCase().replace(/\s*stake$/, "").trim();
+  const stakePos = STAKE_SPRITE_POS[stakeKey] ?? STAKE_SPRITE_POS.white;
+  const displayHeight = STICKER_HEIGHT * (size / STICKER_WIDTH);
+
+  return (
+    <JimboSpriteStage width={size} height={displayHeight} className={className} style={style}>
+      <JimboSpriteLayer
+        inset
+        imageUrl={resolveJamlAssetUrl("stickers")}
+        backgroundSize={`${STICKER_COLS * 100}% ${STICKER_ROWS * 100}%`}
+        backgroundPosition={`${(stakePos.x / (STICKER_COLS - 1)) * 100}% ${(stakePos.y / (STICKER_ROWS - 1)) * 100}%`}
+      />
     </JimboSpriteStage>
   );
 }
