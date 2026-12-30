@@ -59,7 +59,7 @@ export function JimboSeedCopyChip({
       onClick={handleCopy}
       disabled={!canCopy}
       data-copied={copied}
-      aria-label={canCopy ? `Copy seed ${display}` : "Seed unavailable"}
+      aria-label={canCopy ? `Copy seed ${display || '""'}` : "Seed unavailable"}
     >
       <span className="j-seed-copy__icon" aria-hidden>
         {copied ? <FiCheck size={18} /> : <FiCopy size={18} />}
