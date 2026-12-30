@@ -5,7 +5,8 @@ const config: StorybookConfig = {
     "../src/**/*.mdx",
     "../src/json-render/**/*.stories.tsx",
     "../src/ui/**/*.stories.tsx",
-    "../src/components/**/*.stories.tsx",
+    "../src/components/!(Badge|Button|Cycle|DeckStakePicker|Dialog|Panel|Select|Slider|Switch|Tabs|TextField|Tooltip).stories.tsx",
+    "../src/components/jamlMap/*.stories.tsx",
   ],
   addons: ["@storybook/addon-docs"],
   framework: {

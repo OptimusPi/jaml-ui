@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import type React from "react";
 import { useEffect, useState } from "react";
 import {
-  MotelyJaml,
+  JamlConfigLoader,
   MotelyJamlyzer,
   MotelyBossBlind,
   MotelyVoucher,
@@ -144,7 +144,7 @@ function LiveTriageDemo() {
       try {
         await ensureMotelyReady();
         const t0 = performance.now();
-        const rows = MotelyJamlyzer.analyzeSeeds(MotelyJaml.fromYaml(TRIAGE_JAML.trim()));
+        const rows = MotelyJamlyzer.analyze(JamlConfigLoader.fromJaml(TRIAGE_JAML.trim()));
         const ms = performance.now() - t0;
         if (!cancelled) setLoad({ status: "ready", rows, ms });
       } catch (e) {
