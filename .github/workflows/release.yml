@@ -1,13 +1,14 @@
 name: Release (npm)
 
-# Publishes jaml-ui to npm when you push a tag like `v2.5.0`.
-# Requires repo secret: NPM_TOKEN (npm automation token with publish rights).
+# Publishes jaml-ui to npm via OIDC Trusted Publishing when you push a tag like `v10.1.0`.
+# No NPM_TOKEN secret required when Trusted Publisher is configured on npmjs.com.
 on:
   push:
     tags: ["v*"]
 
 permissions:
   contents: read
+  id-token: write
 
 jobs:
   publish:
@@ -21,7 +22,7 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: pnpm
           registry-url: https://registry.npmjs.org
 
@@ -41,7 +42,5 @@ jobs:
           pnpm lint
           pnpm build
 
-      - name: Publish to npm
-        run: pnpm publish --no-git-checks --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Publish to npm (OIDC Trusted Publishing)
+        run: npm publish --provenance --access public
