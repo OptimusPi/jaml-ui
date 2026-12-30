@@ -84,7 +84,7 @@
   "author": "pifreak",
   "license": "MIT",
   "dependencies": {
-    "motely-wasm": "^32.3.0",
+    "motely-wasm": "^33.0.0",
     "react-icons": "^5.7.0",
     "yaml": "^2.9.1"
   },
@@ -119,7 +119,7 @@
     "eslint-plugin-storybook": "^10.6.9",
     "globals": "^17.14.0",
     "jsdom": "^30.1.3",
-    "motely-wasm": "^32.3.0",
+    "motely-wasm": "^33.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "storybook": "^10.6.7",
