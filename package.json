@@ -26,13 +26,13 @@
       "types": "./dist/webmcp.d.ts",
       "default": "./dist/webmcp.js"
     },
-    "./jimbo.css": "./dist/ui/jimbo.css",
+    "./jimbo.css": "./dist/ui/jimbo.css.css",
     "./fonts.css": "./fonts.css",
     "./assets/*": "./assets/*"
   },
   "sideEffects": [
     "./fonts.css",
-    "./dist/ui/jimbo.css",
+    "./dist/ui/jimbo.css.css",
     "./dist/index.js"
   ],
   "files": [
