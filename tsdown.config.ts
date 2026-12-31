@@ -59,6 +59,8 @@ export default defineConfig({
       /^@base-ui\/react($|\/)/,
       /^motely-wasm($|\/)/,
       /^@rewaffle\/bootsharp-file-system($|\/)/,
+      /^@codemirror\//,
+      /^@lezer\//,
     ],
   },
   outputOptions: {
