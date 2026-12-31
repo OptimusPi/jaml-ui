@@ -43,4 +43,9 @@ jobs:
           pnpm build
 
       - name: Publish to npm (OIDC Trusted Publishing)
-        run: npm publish --access public --ignore-scripts
+        env:
+          NODE_AUTH_TOKEN: ""
+        run: |
+          npm install -g npm@latest
+          npm --version
+          npm publish --access public --ignore-scripts
