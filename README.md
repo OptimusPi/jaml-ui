@@ -94,10 +94,11 @@ useWebMcpTool({
 ## Scripts
 
 ```bash
-pnpm build      # Vite library build → dist/
-pnpm dev        # vite build --watch
+pnpm build      # tsdown unbundled library build → dist/
+pnpm dev        # Storybook dev server on :3000
+pnpm dev:watch  # tsdown --watch
 pnpm typecheck  # tsc --noEmit
-pnpm lint       # ESLint
+pnpm lint       # ESLint (incl. jaml-design rules: no flex, no raw HTML outside src/ui, no ALL CAPS)
 ```
 
 ## License
