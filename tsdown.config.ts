@@ -52,6 +52,17 @@ export default defineConfig({
   dts: true,
   unbundle: true,
   clean: true,
+  inputOptions: {
+    onwarn(warning, defaultHandler) {
+      if (
+        warning.code === 'MODULE_LEVEL_DIRECTIVE' &&
+        warning.message.includes('"use client"')
+      ) {
+        return;
+      }
+      defaultHandler(warning);
+    },
+  },
   deps: {
     neverBundle: [
       /^react($|\/)/,
